@@ -405,6 +405,154 @@
 
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
+
+    /* ---- tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 4px;
+      width: max-content;
+      max-width: 100%;
+      margin: 0 auto 24px;
+      background: #101a14;
+      border: 1px solid #354b3a;
+      border-radius: 14px;
+      padding: 4px;
+    }
+    .view-tab {
+      border: 1px solid transparent;
+      background: none;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 650;
+      min-height: 44px;
+    }
+    .view-tab:hover { background: #24372a; color: var(--ink); }
+    .view-tab[aria-selected="true"] {
+      background: var(--tint);
+      border-color: #526e58;
+      color: var(--ink);
+    }
+
+    /* ---- split ---- */
+    .split-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: end;
+      margin: 0 0 18px;
+    }
+    .split-toolbar label { font-size: 12px; color: #c0ceba; display: grid; gap: 6px; }
+    .split-toolbar select { width: auto; min-width: 180px; }
+    .people-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; padding: 0; list-style: none; }
+    .person-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #58705d;
+      background: #1c2b21;
+      border-radius: 999px;
+      color: #dcebd6;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 5px 8px 5px 12px;
+      max-width: 100%;
+    }
+    .person-chip .dot { width: 8px; height: 8px; }
+    .person-chip input {
+      width: 9em; max-width: 40vw; padding: 4px 8px; border-radius: 999px;
+      border: 1px solid transparent; background: transparent; box-shadow: none; font-weight: 650; color: inherit;
+    }
+    .person-chip input:hover, .person-chip input:focus { border-color: #8ea68a; background: #0f1913; }
+    .person-chip .icon-btn { width: 26px; height: 26px; flex-basis: 26px; border-radius: 999px; }
+    .add-person { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 14px; }
+    .add-person .field { flex: 1 1 160px; }
+    .add-person .secondary { padding: 10px 14px; }
+
+    .bill-form {
+      display: grid;
+      grid-template-columns: minmax(140px, 2fr) minmax(110px, 140px) minmax(130px, 160px) auto;
+      gap: 12px;
+      align-items: end;
+    }
+    .bill-form .wide { grid-column: 1 / -1; }
+    .bill-form.editing { outline: 1px solid var(--warm); outline-offset: 10px; border-radius: 6px; }
+    .among-list { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 6px 0 0; }
+    .among-list label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #e9f0e4; cursor: pointer; }
+    .among-list input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+    .parts-grid { display: grid; gap: 8px; margin-top: 8px; }
+    .parts-grid .part-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 10px; align-items: center; }
+    .parts-grid .part-row span { font-size: 13px; color: #e9f0e4; overflow-wrap: anywhere; }
+    .parts-hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+    .parts-hint.off { color: var(--danger); }
+    .payers-grid { display: grid; gap: 8px; margin-top: 8px; }
+    .payers-grid .part-row input { text-align: right; font-variant-numeric: tabular-nums; }
+    .toggle-more { margin-top: 8px; font-size: 12px; }
+    .toggle-more button { background: none; border: 0; color: var(--accent); padding: 0; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+    .seg-mini { display: flex; flex-wrap: wrap; gap: 4px; background: #101a14; border: 1px solid #354b3a; border-radius: 12px; padding: 3px; width: max-content; max-width: 100%; }
+    .seg-mini button {
+      border: 1px solid transparent; background: none; color: var(--muted);
+      border-radius: 9px; padding: 7px 10px; font-size: 12px; font-weight: 650;
+    }
+    .seg-mini button:hover { background: #24372a; color: var(--ink); }
+    .seg-mini button[aria-pressed="true"] { background: var(--tint); border-color: #526e58; color: var(--ink); }
+
+    .bill-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+    .bill-item {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(90px, auto) 30px 30px;
+      grid-template-areas: "main amt edit del";
+      gap: 6px 12px;
+      align-items: center;
+      background: #121c16;
+      border: 1px solid #2f4234;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .bill-item.is-editing { border-color: var(--warm); }
+    .bill-item .main { grid-area: main; min-width: 0; }
+    .bill-item .ttl { font-weight: 650; color: #e9f0e4; overflow-wrap: anywhere; }
+    .bill-item .meta { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .bill-item .amt { grid-area: amt; text-align: right; font-weight: 600; color: #f2f5e9; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .bill-item .e { grid-area: edit; }
+    .bill-item .x { grid-area: del; }
+
+    .bal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .bal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: end; }
+    .bal-row .who { font-weight: 650; color: #e9f0e4; overflow-wrap: anywhere; }
+    .bal-row .fig { font-variant-numeric: tabular-nums; font-weight: 600; color: #f2f5e9; text-align: right; }
+    .bal-row .fig.owed { color: var(--accent); }
+    .bal-row .fig.owes { color: var(--danger); }
+    .bal-row .track { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: #0d1610; border: 1px solid #2f4234; overflow: hidden; }
+    .bal-row .track > span { display: block; height: 100%; border-radius: 999px; }
+
+    .settle-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .settle-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px 14px;
+      align-items: center;
+      background: #121c16;
+      border: 1px solid #3b5040;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .settle-item .pay { font-weight: 650; color: #e9f0e4; overflow-wrap: anywhere; line-height: 1.35; }
+    .settle-item .fig { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 16px; color: #f2f5e9; }
+    .settle-item .secondary { padding: 8px 12px; font-size: 12px; }
+    .paid-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+    .paid-item { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); }
+    .all-settled { font-size: 14px; color: var(--accent); margin: 0; font-weight: 650; }
+
+    .share-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .link-warn { margin: 12px 0 0; font-size: 12px; color: var(--warm); }
+
+    @media (max-width: 1000px) {
+      .bill-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bill-form .btns { grid-column: 1 / -1; }
+    }
     @media (max-width: 1000px) {
       .totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .data-grid { grid-template-columns: 1fr; }
@@ -455,6 +603,18 @@
       .month-title { min-width: 0; flex: 1 1 auto; }
       .toast { flex-wrap: wrap; }
       .legend .pc { min-width: 2.8em; }
+      .view-tabs { width: 100%; }
+      .view-tab { flex: 1 1 0; padding: 10px 8px; }
+      .split-toolbar { flex-direction: column; align-items: stretch; }
+      .split-toolbar select, .split-toolbar .secondary { width: 100%; }
+      .bill-form { grid-template-columns: 1fr; }
+      .parts-grid .part-row, .payers-grid .part-row { grid-template-columns: 1fr; }
+      .bill-item {
+        grid-template-columns: minmax(0, 1fr) auto 30px 30px;
+      }
+      .settle-item { grid-template-columns: minmax(0, 1fr) auto; }
+      .settle-item .secondary { grid-column: 1 / -1; }
+      .share-actions .secondary, .share-actions .primary { width: 100%; text-align: center; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
@@ -477,7 +637,13 @@
       </div>
     </header>
 
+    <div class="view-tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="tab-budget" class="view-tab" aria-selected="true" aria-controls="view-budget">Budget</button>
+      <button type="button" role="tab" id="tab-split" class="view-tab" aria-selected="false" aria-controls="view-split" tabindex="-1">Split</button>
+    </div>
+
     <main>
+      <div id="view-budget" role="tabpanel" aria-labelledby="tab-budget">
       <section class="month" aria-labelledby="month-title">
         <p class="eyebrow">Budget month</p>
         <div class="month-nav">
@@ -594,9 +760,129 @@
           </div>
         </div>
       </section>
+      </div>
+
+      <div id="view-split" role="tabpanel" aria-labelledby="tab-split" hidden>
+        <div id="split-shared" class="notice" hidden>
+          <strong>Shared split.</strong> You're looking at a snapshot someone sent you. It isn't saved on this device yet.
+          <div class="actions">
+            <button type="button" class="primary" id="split-import">Import to my device</button>
+          </div>
+        </div>
+
+        <div class="split-toolbar" id="split-local-bar">
+          <label for="split-group">Group
+            <select id="split-group"></select>
+          </label>
+          <button type="button" class="secondary" id="split-new-group">New group</button>
+        </div>
+
+        <div id="split-empty" class="notice" hidden>
+          <strong>Split a bill with friends.</strong> Add the people and the bills, and somoney will work out who owes whom — with the fewest payments. A link then shares the same split, with no account.
+          <div class="actions">
+            <button type="button" class="primary" id="split-start">Start a group</button>
+            <button type="button" class="secondary" id="split-sample">Try a sample weekend</button>
+          </div>
+        </div>
+
+        <div id="split-main" hidden>
+          <section class="panel" aria-labelledby="split-people-heading">
+            <div class="panel-head">
+              <div>
+                <h2 id="split-people-heading">The group</h2>
+                <p class="lead">A name and the people in it. Someone who is already on a bill has to be taken off it before they can be removed.</p>
+              </div>
+              <button type="button" class="secondary danger-btn" id="split-delete-group">Delete group</button>
+            </div>
+            <div class="income-row" style="grid-template-columns: minmax(0,1fr) minmax(160px, 2fr); border-bottom: 0; margin-bottom: 8px; padding-bottom: 0;">
+              <label for="split-name">Group name</label>
+              <input type="text" id="split-name" maxlength="40" autocomplete="off">
+            </div>
+            <ul class="people-row" id="split-people" aria-label="People in this group"></ul>
+            <form class="add-person" id="split-add-person" novalidate>
+              <div class="field">
+                <label for="split-new-person">Add a person</label>
+                <input type="text" id="split-new-person" maxlength="40" autocomplete="off" placeholder="e.g. Meera">
+              </div>
+              <button type="submit" class="secondary">Add</button>
+            </form>
+            <p class="form-error" id="split-person-error" role="alert"></p>
+          </section>
+
+          <section class="panel" aria-labelledby="split-bills-heading">
+            <h2 id="split-bills-heading">Bills</h2>
+            <p class="edit-banner" id="split-bill-banner" hidden>Editing a bill. Change what you need, then save.</p>
+            <form class="bill-form" id="split-bill-form" novalidate>
+              <div class="field"><label for="split-bill-desc">Description</label><input type="text" id="split-bill-desc" maxlength="80" autocomplete="off" placeholder="Dinner, taxi, tickets…"></div>
+              <div class="field"><label for="split-bill-amount">Amount</label><input type="text" id="split-bill-amount" class="num-input" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+              <div class="field"><label for="split-bill-date">Date <span style="color:var(--muted)">(optional)</span></label><input type="date" id="split-bill-date"></div>
+              <div class="field" id="split-paid-wrap">
+                <label for="split-bill-payer">Paid by</label>
+                <select id="split-bill-payer"></select>
+              </div>
+              <div class="wide toggle-more" id="split-multi-wrap">
+                <button type="button" id="split-multi-toggle">More than one person paid</button>
+              </div>
+              <div class="wide" id="split-payers" hidden>
+                <span class="field" style="display:block"><span style="font-size:12px;color:#c0ceba">How much each person paid</span></span>
+                <div class="payers-grid" id="split-payers-grid"></div>
+              </div>
+              <div class="wide">
+                <span class="field" style="display:block"><span style="font-size:12px;color:#c0ceba">Split</span></span>
+                <div class="seg-mini" id="split-method" role="group" aria-label="How to split">
+                  <button type="button" data-split="equal" aria-pressed="true">Equally</button>
+                  <button type="button" data-split="exact" aria-pressed="false">Exact amounts</button>
+                  <button type="button" data-split="shares" aria-pressed="false">Shares</button>
+                  <button type="button" data-split="percent" aria-pressed="false">Percentages</button>
+                </div>
+              </div>
+              <div class="wide">
+                <span class="field" style="display:block"><span style="font-size:12px;color:#c0ceba">Between</span></span>
+                <div class="among-list" id="split-among"></div>
+              </div>
+              <div class="wide" id="split-parts-wrap" hidden>
+                <div class="parts-grid" id="split-parts"></div>
+                <p class="parts-hint" id="split-parts-hint"></p>
+              </div>
+              <div class="wide btns actions">
+                <button type="submit" class="primary" id="split-bill-submit">Add bill</button>
+                <button type="button" class="secondary" id="split-bill-cancel" hidden>Cancel</button>
+              </div>
+            </form>
+            <p class="form-error" id="split-bill-error" role="alert"></p>
+            <ul class="bill-list" id="split-bills" aria-label="Bills in this group"></ul>
+            <p class="empty" id="split-bills-empty">No bills yet. Add the first one above.</p>
+          </section>
+
+          <section class="panel" id="split-settle-panel" aria-labelledby="split-settle-heading">
+            <h2 id="split-settle-heading">Who owes whom</h2>
+            <p class="lead">Balances are what each person paid minus what they owe. Settle-up is the fewest payments that clear those balances.</p>
+            <h3 class="eyebrow" style="margin: 16px 0 10px;">Balances</h3>
+            <ul class="bal-list" id="split-balances" aria-label="Balances"></ul>
+            <h3 class="eyebrow" style="margin: 22px 0 10px;">Settle up</h3>
+            <p class="all-settled" id="split-settled" hidden>All settled — nobody owes anyone.</p>
+            <ul class="settle-list" id="split-settle" aria-label="Suggested payments"></ul>
+            <div id="split-paid-wrap-list" hidden>
+              <h3 class="eyebrow" style="margin: 22px 0 6px;">Already paid</h3>
+              <ul class="paid-list" id="split-paid" aria-label="Recorded payments"></ul>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="split-share-heading">
+            <h2 id="split-share-heading">Share this split</h2>
+            <p class="lead">A link carries the people, the bills and the currency in the address itself — nothing is uploaded. Anyone who opens it sees the same split.</p>
+            <div class="share-actions">
+              <button type="button" class="primary" id="split-copy-link">Copy link</button>
+              <button type="button" class="secondary" id="split-native-share" hidden>Share…</button>
+              <button type="button" class="secondary" id="split-copy-text">Copy summary for WhatsApp</button>
+            </div>
+            <p class="link-warn" id="split-link-warn" hidden></p>
+          </section>
+        </div>
+      </div>
     </main>
 
-    <footer>somoney keeps your budget in this browser only. Nothing is uploaded.</footer>
+    <footer>somoney keeps your budget and your splits in this browser only. Nothing is uploaded.</footer>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden>
@@ -605,6 +891,8 @@
   </div>
 
   <script src="budget.js"></script>
+  <script src="split.js"></script>
+  <script src="split-app.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

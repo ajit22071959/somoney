@@ -13,9 +13,19 @@ It is a static page: no backend, no account, no build step. Your budget is kept 
 - **Expenses.** Date, category, amount and an optional note; edit or delete any of them. Each category shows planned, spent and what is left, with a progress bar that turns **amber from 80% of the plan** and **red once you are over it** (spending on a category with nothing planned counts as over).
 - **Totals.** Income, planned, spent, **remaining** (income − spent) and **unallocated** (income − planned).
 - **Charts**, drawn with plain SVG (no libraries): a donut of spending by category and planned-vs-spent bars per category. Both carry text labels for screen readers, and the donut has a text legend.
-- **Export.** The current month's expenses and a category summary as CSV (UTF-8 with a byte-order mark, CRLF line ends, ISO dates, plain numbers, so they open cleanly in Excel, Numbers and Google Sheets). A full JSON backup can be downloaded and imported again to move your data to another device. Import checks the whole file first and refuses anything malformed.
+- **Export.** The current month's expenses and a category summary as CSV (UTF-8 with a byte-order mark, CRLF line ends, ISO dates, plain numbers, so they open cleanly in Excel, Numbers and Google Sheets). A full JSON backup can be downloaded and imported again to move your data (the budget and any split groups) to another device. Older backups that have no groups still import. Import checks the whole file first and refuses anything malformed.
 - **Currency.** Rupees (₹, with lakh/crore grouping such as 1,00,000) by default; pick another from the list in the header. Formatting uses `Intl.NumberFormat`.
+- **Split.** A second tab, *Split*, keeps groups of friends, the bills between them, and a settle-up list of the fewest payments that clear the balances (`A pays B ₹X`). Groups are stored separately from the budget, in the same browser. A share link carries the group in the address itself (compressed when the browser allows, with a plain fallback) so anyone can open the same split, read-only, and import it. You can also copy a short summary for WhatsApp. There is no server.
+
 - Works down to a 390 px phone screen.
+
+### How settle-up is worked out
+
+Amounts are kept as integer paise (or cents) so leftover fractions can be spread without rounding drift. An equal split, a split by shares and a split by percentages all give leftover paise to the people with the largest remainders (ties go to the earlier person in the group). Exact amounts have to add up to the bill.
+
+Balances are what each person paid minus what they owe, and they always sum to zero. The settle-up list is a **greedy** match of the current largest creditor to the current largest debtor. For groups of at most 12 people with a non-zero balance, somoney also searches for a **minimum** set of payments by partitioning those balances into as many zero-sum subsets as possible, and only falls back to the greedy list if that search does not apply. In every case there are never more than *n* − 1 payments. Marking a suggested payment as paid records it and recalculates what is still owed.
+
+A share link looks like `https://…/somoney/#s1.…` (compressed) or `#p1.…` (plain). Opening one never overwrites what is already on the device until you choose *Import to my device*.
 
 ### CSV files
 
@@ -31,7 +41,9 @@ Fields containing commas, quotes or line breaks are quoted, and text starting wi
 | `index.html` | The page and its styles |
 | `app.js` | The user interface |
 | `budget.js` | Budget maths, month keys, CSV and JSON backup, money formatting (no DOM, tested in Node) |
-| `tests/budget.test.js` | Node tests for `budget.js` |
+| `split.js` | Bill split, balances, settle-up and share-link packing (no DOM, tested in Node) |
+| `split-app.js` | The Split tab |
+| `tests/budget.test.js`, `tests/split.test.js` | Node tests |
 | `logo.png`, `favicon-*.png`, `apple-touch-icon.png` | Logo and icons |
 
 ## Run it and test it

@@ -189,6 +189,7 @@
       categories: clone(DEFAULT_CATEGORIES),
       months: {},
       expenses: [],
+      groups: [],
     };
   }
 
@@ -573,8 +574,14 @@
   // JSON backup
   // ---------------------------------------------------------------------
 
+  function groupsLib() {
+    if (typeof SomoneySplit !== "undefined") return SomoneySplit;
+    try { if (typeof require === "function") return require("./split.js"); } catch (err) { /* optional */ }
+    return null;
+  }
+
   function exportBackup(state, now) {
-    return {
+    const out = {
       app: APP_ID,
       version: VERSION,
       exportedAt: (now || new Date()).toISOString(),
@@ -583,6 +590,8 @@
       months: clone(state.months),
       expenses: clone(state.expenses),
     };
+    if (state.groups !== undefined) out.groups = clone(state.groups);
+    return out;
   }
 
   function isPlainObject(x) {
@@ -614,7 +623,7 @@
       return { ok: false, errors: ["This backup is from a newer somoney (version " + data.version + "). Update the app first."] };
     }
 
-    const state = { version: VERSION, settings: { currency: "INR" }, categories: [], months: {}, expenses: [] };
+    const state = { version: VERSION, settings: { currency: "INR" }, categories: [], months: {}, expenses: [], groups: [] };
 
     if (data.settings !== undefined) {
       if (!isPlainObject(data.settings)) bad("settings must be an object.");
@@ -682,6 +691,18 @@
           note: cleanNote(e.note),
         });
       });
+    }
+
+    if (data.groups !== undefined) {
+      const lib = groupsLib();
+      if (!lib) {
+        if (!Array.isArray(data.groups)) bad("groups must be a list.");
+        else state.groups = data.groups;
+      } else {
+        const g = lib.validateGroups(data.groups);
+        if (!g.ok) g.errors.forEach(bad);
+        else state.groups = g.groups;
+      }
     }
 
     if (errors.length) return { ok: false, errors: errors };

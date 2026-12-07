@@ -2,17 +2,22 @@
 (function () {
   "use strict";
   const B = Somoney;
+  const S = SomoneySplit;
   const STORE_KEY = "somoney.v1";
+  const GROUPS_KEY = "somoney.groups.v1";
   const SVG_NS = "http://www.w3.org/2000/svg";
   const $ = (id) => document.getElementById(id);
 
   let state = B.newState();
+  let groups = S.newGroupsState();
   let month = B.monthKey(new Date());
   let editingId = null;
   let showCount = 50;
   let undoState = null;
   let toastTimer = null;
   let storageOk = true;
+  let tab = "budget";
+  let shareMode = null; // { group, currency } when a share link is open
 
   // ------------------------------------------------------------------ storage
 
@@ -25,11 +30,23 @@
       try { localStorage.setItem(STORE_KEY + ".unreadable", raw); } catch (err) { /* ignore */ }
       toast("Your saved budget couldn't be read, so you're starting fresh. The old copy is kept in this browser.", { error: true, ms: 12000 });
     }
+    let grow = null;
+    try { grow = localStorage.getItem(GROUPS_KEY); } catch (err) { /* already flagged if storage is dead */ }
+    const loaded = S.loadGroups(grow);
+    groups = loaded.store;
+    if (loaded.errors) {
+      try { localStorage.setItem(GROUPS_KEY + ".unreadable", grow); } catch (err) { /* ignore */ }
+      toast("Your saved split groups couldn't be read, so they were set aside. The old copy is kept in this browser.", { error: true, ms: 12000 });
+    }
   }
 
   function save() {
     try {
-      localStorage.setItem(STORE_KEY, B.serialiseState(state));
+      const snap = B.exportBackup(state);
+      snap.groups = undefined; // groups live in their own key
+      delete snap.groups;
+      localStorage.setItem(STORE_KEY, JSON.stringify(snap));
+      localStorage.setItem(GROUPS_KEY, S.serialiseGroups(groups));
       storageOk = true;
     } catch (err) {
       if (storageOk) toast("This browser won't save your budget (private mode or full storage). Download a backup to keep it.", { error: true, ms: 12000 });
@@ -37,10 +54,12 @@
     }
   }
 
+  function snapshot() { return { state: state, groups: groups }; }
+
   // Replaces the state, saves, redraws. keepUndo: label for the Undo toast.
   function commit(next, message, opts) {
     const options = opts || {};
-    const before = state;
+    const before = snapshot();
     state = next;
     save();
     if (options.undoable) {
@@ -50,6 +69,21 @@
       toast(message);
     }
     if (options.full) renderAll(); else refreshDerived();
+    if (window.SplitApp) SplitApp.render();
+  }
+
+  function commitGroups(next, message, opts) {
+    const options = opts || {};
+    const before = snapshot();
+    groups = next;
+    save();
+    if (options.undoable) {
+      undoState = before;
+      toast(message, { undo: true });
+    } else if (message) {
+      toast(message);
+    }
+    if (window.SplitApp) SplitApp.render();
   }
 
   // ------------------------------------------------------------------ helpers
@@ -127,8 +161,57 @@
     month = key;
     editingId = null;
     showCount = 50;
-    if (!silent) history.replaceState(null, "", "#" + key);
+    if (!silent && tab === "budget" && !shareMode) history.replaceState(null, "", "#" + key);
     renderAll();
+  }
+
+  function showTab(name, silent) {
+    tab = name === "split" ? "split" : "budget";
+    const onSplit = tab === "split";
+    $("view-budget").hidden = onSplit;
+    $("view-split").hidden = !onSplit;
+    $("tab-budget").setAttribute("aria-selected", onSplit ? "false" : "true");
+    $("tab-split").setAttribute("aria-selected", onSplit ? "true" : "false");
+    $("tab-budget").tabIndex = onSplit ? -1 : 0;
+    $("tab-split").tabIndex = onSplit ? 0 : -1;
+    if (!silent) {
+      if (shareMode && onSplit) { /* keep the share hash */ }
+      else if (onSplit) history.replaceState(null, "", "#split");
+      else history.replaceState(null, "", "#" + month);
+    }
+    if (onSplit && window.SplitApp) SplitApp.render();
+  }
+
+  function applyHash(hash, silent) {
+    const h = String(hash || "").replace(/^#/, "");
+    if (S.isShareHash(h)) {
+      S.decodeShareAsync(h).then(function (res) {
+        if (!res.ok) {
+          toast("This split link couldn't be opened. " + (res.errors || []).join(" "), { error: true, ms: 10000 });
+          return;
+        }
+        shareMode = { group: res.group, currency: res.currency };
+        showTab("split", true);
+        if (window.SplitApp) SplitApp.render();
+      });
+      return;
+    }
+    const wasShare = !!shareMode;
+    shareMode = null;
+    if (h === "split") {
+      showTab("split", silent);
+      if (wasShare && window.SplitApp) SplitApp.render();
+      return;
+    }
+    if (B.isMonthKey(h)) {
+      showTab("budget", true);
+      if (h !== month) setMonth(h, true);
+      else if (!silent) renderAll();
+      return;
+    }
+    if (h === "" || h === "budget") {
+      showTab("budget", silent || h === "");
+    }
   }
 
   function renderMonthBar() {
@@ -634,23 +717,41 @@
     if (B.isMonthKey(v)) setMonth(v); else $("month-input").value = month;
   });
   window.addEventListener("hashchange", function () {
-    const key = location.hash.slice(1);
-    if (B.isMonthKey(key) && key !== month) setMonth(key, true);
+    applyHash(location.hash, true);
+  });
+
+  $("tab-budget").addEventListener("click", function () { shareMode = null; showTab("budget"); });
+  $("tab-split").addEventListener("click", function () { if (!S.isShareHash(location.hash.slice(1))) shareMode = null; showTab("split"); });
+  document.querySelector(".view-tabs").addEventListener("keydown", function (ev) {
+    if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+    ev.preventDefault();
+    const next = tab === "budget" ? "split" : "budget";
+    if (next === "budget") shareMode = null;
+    showTab(next);
+    $(next === "split" ? "tab-split" : "tab-budget").focus();
   });
 
   $("currency").addEventListener("change", function () {
     const next = JSON.parse(JSON.stringify(state));
     next.settings.currency = $("currency").value;
     commit(next, "Currency set to " + next.settings.currency + ".", { full: true });
+    if (window.SplitApp) SplitApp.render();
   });
 
   $("toast-undo").addEventListener("click", function () {
     if (!undoState) return;
-    state = undoState;
+    const snap = undoState;
     undoState = null;
+    if (snap && snap.state) {
+      state = snap.state;
+      groups = snap.groups;
+    } else {
+      state = snap; // older shape, just in case
+    }
     save();
     hideToast();
     renderAll();
+    if (window.SplitApp) { SplitApp.resetForm(); SplitApp.render(); }
     toast("Undone.");
   });
 
@@ -665,7 +766,9 @@
   });
   $("dl-backup").addEventListener("click", function () {
     const now = new Date();
-    download("somoney-backup-" + B.todayIso(now) + ".json", JSON.stringify(B.exportBackup(state, now), null, 2), "application/json");
+    const backup = B.exportBackup(state, now);
+    backup.groups = S.exportGroups(groups);
+    download("somoney-backup-" + B.todayIso(now) + ".json", JSON.stringify(backup, null, 2), "application/json");
     toast("Backup downloaded. Keep it somewhere safe.");
   });
   $("import-btn").addEventListener("click", function () { $("import-file").click(); });
@@ -679,10 +782,19 @@
       const res = B.parseBackup(String(reader.result));
       if (!res.ok) { toast("Couldn't import: " + res.errors.join(" "), { error: true, ms: 14000 }); return; }
       const n = res.state.expenses.length;
-      if (!window.confirm("Replace everything in this browser with the backup (" + n + (n === 1 ? " expense" : " expenses") + ", " + Object.keys(res.state.months).length + " planned months)? You can undo this right after.")) return;
+      const ng = (res.state.groups || []).length;
+      if (!window.confirm("Replace everything in this browser with the backup (" + n + (n === 1 ? " expense" : " expenses") + ", " + Object.keys(res.state.months).length + " planned months, " + ng + (ng === 1 ? " group" : " groups") + ")? You can undo this right after.")) return;
       const key = bestMonthFor(res.state);
-      commit(res.state, "Backup imported.", { undoable: true, full: true });
+      const imported = res.state.groups || [];
+      const nextGroups = { version: S.VERSION, currentId: imported[0] ? imported[0].id : null, groups: imported };
+      const before = snapshot();
+      state = res.state;
+      groups = nextGroups;
+      save();
+      undoState = before;
+      toast("Backup imported.", { undo: true });
       setMonth(key);
+      if (window.SplitApp) { SplitApp.resetForm(); SplitApp.render(); }
     };
     reader.onerror = function () { toast("Couldn't read that file.", { error: true }); };
     reader.readAsText(file);
@@ -699,8 +811,15 @@
   }
 
   $("erase-btn").addEventListener("click", function () {
-    if (!window.confirm("Erase every month, category and expense from this browser? You can undo this right after.")) return;
-    commit(B.newState(), "Everything was erased.", { undoable: true, full: true });
+    if (!window.confirm("Erase every month, category, expense and split group from this browser? You can undo this right after.")) return;
+    const before = snapshot();
+    state = B.newState();
+    groups = S.newGroupsState();
+    save();
+    undoState = before;
+    toast("Everything was erased.", { undo: true });
+    renderAll();
+    if (window.SplitApp) { SplitApp.resetForm(); SplitApp.render(); }
   });
 
   $("sample-btn").addEventListener("click", function () {
@@ -716,4 +835,54 @@
   const fromHash = location.hash.slice(1);
   if (B.isMonthKey(fromHash)) month = fromHash;
   renderAll();
+
+  if (window.SplitApp) {
+    SplitApp.init({
+      getStore: function () { return groups; },
+      setStore: function (next, message, opts) {
+        const options = opts || {};
+        commitGroups(next, message, { undoable: options.undoable });
+      },
+      currency: cur,
+      formatMoney: B.formatMoney,
+      parseAmount: B.parseAmount,
+      inputLocale: B.inputLocale,
+      toast: toast,
+      isReadOnly: function () { return !!shareMode; },
+      getShared: function () { return shareMode; },
+      shareBase: function () {
+        return location.origin + location.pathname + location.search;
+      },
+      onImportShared: function () {
+        if (!shareMode) return;
+        const incoming = shareMode.group;
+        const copy = JSON.parse(JSON.stringify(incoming));
+        // Give the imported group a fresh id so it never collides with one already here.
+        copy.id = "grp-" + Date.now().toString(36);
+        const used = {};
+        groups.groups.forEach(function (g) { used[g.name.toLowerCase()] = true; });
+        if (used[copy.name.toLowerCase()]) {
+          let i = 2;
+          while (used[(copy.name + " (" + i + ")").toLowerCase()]) i += 1;
+          copy.name = copy.name + " (" + i + ")";
+        }
+        const next = { version: groups.version, currentId: copy.id, groups: groups.groups.concat([copy]) };
+        const linkCurrency = shareMode.currency;
+        shareMode = null;
+        commitGroups(next, "Imported “" + copy.name + "” onto this device.", { undoable: true });
+        if (linkCurrency && linkCurrency !== cur()) {
+          const nextState = JSON.parse(JSON.stringify(state));
+          nextState.settings.currency = linkCurrency;
+          state = nextState;
+          save();
+          toast("Currency set to " + linkCurrency + " to match the shared split.");
+          renderAll();
+        }
+        history.replaceState(null, "", "#split");
+        showTab("split", true);
+        if (window.SplitApp) { SplitApp.resetForm(); SplitApp.render(); }
+      },
+    });
+  }
+  applyHash(location.hash, true);
 })();
