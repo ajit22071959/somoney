@@ -1,0 +1,11 @@
+{
+  "name": "somoney",
+  "version": "1.0.0",
+  "description": "A monthly budget planner by category, with a simple chart and CSV export. Static page, data stays in the browser.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}
