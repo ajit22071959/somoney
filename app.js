@@ -165,21 +165,28 @@
     renderAll();
   }
 
+  const TABS = ["budget", "split", "rates"];
+
   function showTab(name, silent) {
-    tab = name === "split" ? "split" : "budget";
-    const onSplit = tab === "split";
-    $("view-budget").hidden = onSplit;
-    $("view-split").hidden = !onSplit;
-    $("tab-budget").setAttribute("aria-selected", onSplit ? "false" : "true");
-    $("tab-split").setAttribute("aria-selected", onSplit ? "true" : "false");
-    $("tab-budget").tabIndex = onSplit ? -1 : 0;
-    $("tab-split").tabIndex = onSplit ? 0 : -1;
+    tab = TABS.indexOf(name) >= 0 ? name : "budget";
+    TABS.forEach(function (t) {
+      const on = t === tab;
+      const panel = $("view-" + t);
+      const btn = $("tab-" + t);
+      if (panel) panel.hidden = !on;
+      if (btn) {
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+        btn.tabIndex = on ? 0 : -1;
+      }
+    });
     if (!silent) {
-      if (shareMode && onSplit) { /* keep the share hash */ }
-      else if (onSplit) history.replaceState(null, "", "#split");
+      if (shareMode && tab === "split") { /* keep the share hash */ }
+      else if (tab === "split") history.replaceState(null, "", "#split");
+      else if (tab === "rates") history.replaceState(null, "", "#rates");
       else history.replaceState(null, "", "#" + month);
     }
-    if (onSplit && window.SplitApp) SplitApp.render();
+    if (tab === "split" && window.SplitApp) SplitApp.render();
+    if (tab === "rates" && window.RatesApp) RatesApp.show();
   }
 
   function applyHash(hash, silent) {
@@ -201,6 +208,10 @@
     if (h === "split") {
       showTab("split", silent);
       if (wasShare && window.SplitApp) SplitApp.render();
+      return;
+    }
+    if (h === "rates") {
+      showTab("rates", silent);
       return;
     }
     if (B.isMonthKey(h)) {
@@ -722,13 +733,15 @@
 
   $("tab-budget").addEventListener("click", function () { shareMode = null; showTab("budget"); });
   $("tab-split").addEventListener("click", function () { if (!S.isShareHash(location.hash.slice(1))) shareMode = null; showTab("split"); });
+  $("tab-rates").addEventListener("click", function () { shareMode = null; showTab("rates"); });
   document.querySelector(".view-tabs").addEventListener("keydown", function (ev) {
     if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
     ev.preventDefault();
-    const next = tab === "budget" ? "split" : "budget";
-    if (next === "budget") shareMode = null;
+    const i = Math.max(0, TABS.indexOf(tab));
+    const next = ev.key === "ArrowRight" ? TABS[(i + 1) % TABS.length] : TABS[(i + TABS.length - 1) % TABS.length];
+    if (next !== "split") shareMode = null;
     showTab(next);
-    $(next === "split" ? "tab-split" : "tab-budget").focus();
+    $("tab-" + next).focus();
   });
 
   $("currency").addEventListener("change", function () {
@@ -835,6 +848,8 @@
   const fromHash = location.hash.slice(1);
   if (B.isMonthKey(fromHash)) month = fromHash;
   renderAll();
+
+  if (window.RatesApp) RatesApp.init();
 
   if (window.SplitApp) {
     SplitApp.init({

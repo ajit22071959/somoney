@@ -1,6 +1,6 @@
 # somoney
 
-**Every month, a plan.** A monthly budget planner by category, with a simple chart and an export to CSV (a spreadsheet file).
+**Every month, a plan.** A monthly budget planner by category, with a simple chart, an export to CSV (a spreadsheet file), bill splitting, and a Rates tab for the rupee against popular currencies plus gold and silver.
 
 Live: <https://ajit22071959.github.io/somoney/>
 
@@ -16,6 +16,7 @@ It is a static page: no backend, no account, no build step. Your budget is kept 
 - **Export.** The current month's expenses and a category summary as CSV (UTF-8 with a byte-order mark, CRLF line ends, ISO dates, plain numbers, so they open cleanly in Excel, Numbers and Google Sheets). A full JSON backup can be downloaded and imported again to move your data (the budget and any split groups) to another device. Older backups that have no groups still import. Import checks the whole file first and refuses anything malformed.
 - **Currency.** Rupees (₹, with lakh/crore grouping such as 1,00,000) by default; pick another from the list in the header. Formatting uses `Intl.NumberFormat`.
 - **Split.** A second tab, *Split*, keeps groups of friends, the bills between them, and a settle-up list of the fewest payments that clear the balances (`A pays B ₹X`). Groups are stored separately from the budget, in the same browser. A share link carries the group in the address itself (compressed when the browser allows, with a plain fallback) so anyone can open the same split, read-only, and import it. You can also copy a short summary for WhatsApp. There is no server.
+- **Rates.** A third tab, *Rates*, shows the rupee against popular currencies, a 30-day dollar sparkline, and international gold and silver spot prices converted the Indian way (gold per 10 g in 24K and 22K, silver per kg). The page is static, so it fetches free, no-key, CORS-enabled public APIs in the browser (Frankfurter as the primary source, ExchangeRate-API's open endpoint as a fallback, Gold API for metals), caches them for an hour, and can show the last cached figures as stale if a refresh fails. Gold and silver are international spot prices converted to ₹, excluding import duty and GST, so local jeweller prices will be higher.
 
 - Works down to a 390 px phone screen.
 
@@ -43,7 +44,9 @@ Fields containing commas, quotes or line breaks are quoted, and text starting wi
 | `budget.js` | Budget maths, month keys, CSV and JSON backup, money formatting (no DOM, tested in Node) |
 | `split.js` | Bill split, balances, settle-up and share-link packing (no DOM, tested in Node) |
 | `split-app.js` | The Split tab |
-| `tests/budget.test.js`, `tests/split.test.js` | Node tests |
+| `rates.js` | Currency and metal maths, parsing, cache and fetch (no DOM, tested in Node with a mocked fetch) |
+| `rates-app.js` | The Rates tab |
+| `tests/budget.test.js`, `tests/split.test.js`, `tests/rates.test.js` | Node tests |
 | `logo.png`, `favicon-*.png`, `apple-touch-icon.png` | Logo and icons |
 
 ## Run it and test it
@@ -59,3 +62,4 @@ The page also works when opened straight from the file system.
 
 - Amounts you type always use a decimal point (`1,250.50`); commas are treated as digit separators. Currencies whose usual style is a decimal comma are left out of the list for that reason.
 - `localStorage` is per browser and per site. To move to another device, download a backup there and import it here. Clearing site data erases the budget, so download a backup now and then.
+- The Rates tab talks to public APIs from your browser. Budget and split data still never leave the device. Open `#rates` to go straight to it.

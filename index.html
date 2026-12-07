@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101715">
-  <meta name="description" content="A monthly budget planner by category, with a simple chart and an export to CSV. Everything stays in your browser.">
+  <meta name="description" content="A monthly budget planner by category, with bill splitting and a Rates tab for the rupee, gold and silver. Your budget and splits stay in the browser.">
   <title>somoney — Every month, a plan.</title>
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
@@ -183,7 +183,7 @@
     .lead { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.5; }
     .hint-line { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
 
-    input[type="text"], input[type="date"], input[type="month"], select {
+    input[type="text"], input[type="date"], input[type="month"], input[type="number"], select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #59705c;
@@ -549,6 +549,141 @@
     .share-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .link-warn { margin: 12px 0 0; font-size: 12px; color: var(--warm); }
 
+
+    /* ---- rates ---- */
+    .rates-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 18px;
+    }
+    .rates-toolbar .rates-updated { margin: 0; font-size: 13px; color: var(--muted); flex: 1 1 220px; }
+    .rates-status { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    .rates-status-error { color: var(--warm); }
+    .stale-flag {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--warm);
+      border: 1px solid #8a6a3a;
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+    .dollar-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px 28px;
+      align-items: center;
+    }
+    .dollar-hero .eyebrow { margin-bottom: 8px; }
+    .dollar-kicker { margin: 0; font-size: 13px; color: var(--muted); }
+    .dollar-value {
+      margin: 4px 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(40px, 8vw, 64px);
+      font-weight: 400;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      color: #f1f2e6;
+      font-variant-numeric: tabular-nums;
+    }
+    .dollar-change { margin: 0; font-size: 14px; font-weight: 650; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: baseline; }
+    .rates-prev { font-weight: 500; color: var(--muted); font-size: 12px; }
+    .spark { color: var(--accent); display: block; max-width: 100%; height: auto; }
+    .chg-up { color: var(--ok-fill); }
+    .chg-down { color: var(--over-fill); }
+    .chg-flat { color: var(--muted); }
+
+    .metals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .metal-card h3 { margin: 0 0 10px; font-size: 16px; }
+    .metal-price {
+      margin: 0;
+      font-size: clamp(26px, 5vw, 34px);
+      font-weight: 650;
+      letter-spacing: -0.6px;
+      font-variant-numeric: tabular-nums;
+      color: #f1f2e6;
+    }
+    .metal-sub { margin: 4px 0 0; font-size: 15px; color: #e9f0e4; font-variant-numeric: tabular-nums; }
+    .metal-unit { font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    .metal-usd, .metal-asof { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+    .metals-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    .rates-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .rates-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .rates-table th, .rates-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #2a3c30;
+      text-align: left;
+      vertical-align: top;
+    }
+    .rates-table thead th {
+      font-size: 11px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .rates-table tbody th { font-weight: 650; color: #e9f0e4; }
+    .rates-table .cname { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+    .rates-table .ccy { letter-spacing: 0.4px; }
+    .rates-table .num, .rates-table .chg { text-align: right; white-space: nowrap; }
+    .rates-table tbody th { text-align: left; white-space: nowrap; }
+
+    .converter-grid {
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) minmax(140px, 1.2fr) minmax(140px, 1.2fr);
+      gap: 12px 14px;
+      align-items: end;
+    }
+    .rates-conv-out {
+      margin: 16px 0 0;
+      font-size: clamp(20px, 4vw, 28px);
+      font-weight: 650;
+      letter-spacing: -0.4px;
+      font-variant-numeric: tabular-nums;
+      color: #f1f2e6;
+      overflow-wrap: anywhere;
+    }
+    .rates-credits { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.55; }
+    .rates-credits a { color: var(--accent); text-underline-offset: 2px; }
+
+    @media (max-width: 800px) {
+      .dollar-hero { grid-template-columns: 1fr; }
+      .metals-grid { grid-template-columns: 1fr; }
+      .converter-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .rates-table thead { display: none; }
+      .rates-table, .rates-table tbody, .rates-table tr, .rates-table th, .rates-table td { display: block; width: 100%; }
+      .rates-table tr {
+        border: 1px solid #3b5040;
+        border-radius: 14px;
+        background: #121c16;
+        padding: 12px 14px;
+        margin: 0 0 10px;
+      }
+      .rates-table td, .rates-table tbody th {
+        border: 0;
+        padding: 3px 0;
+        text-align: left;
+        white-space: normal;
+      }
+      .rates-table .num, .rates-table .chg { text-align: left; }
+      .rates-table tr:last-child { margin-bottom: 0; }
+    }
+
+
     @media (max-width: 1000px) {
       .bill-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .bill-form .btns { grid-column: 1 / -1; }
@@ -615,6 +750,7 @@
       .settle-item { grid-template-columns: minmax(0, 1fr) auto; }
       .settle-item .secondary { grid-column: 1 / -1; }
       .share-actions .secondary, .share-actions .primary { width: 100%; text-align: center; }
+      .rates-toolbar .secondary { width: 100%; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
@@ -640,6 +776,7 @@
     <div class="view-tabs" role="tablist" aria-label="Sections">
       <button type="button" role="tab" id="tab-budget" class="view-tab" aria-selected="true" aria-controls="view-budget">Budget</button>
       <button type="button" role="tab" id="tab-split" class="view-tab" aria-selected="false" aria-controls="view-split" tabindex="-1">Split</button>
+      <button type="button" role="tab" id="tab-rates" class="view-tab" aria-selected="false" aria-controls="view-rates" tabindex="-1">Rates</button>
     </div>
 
     <main>
@@ -880,9 +1017,110 @@
           </section>
         </div>
       </div>
+
+      <div id="view-rates" role="tabpanel" aria-labelledby="tab-rates" hidden>
+        <div class="rates-toolbar">
+          <p class="rates-updated" id="rates-updated"></p>
+          <span class="stale-flag" id="rates-stale" hidden>Stale</span>
+          <button type="button" class="secondary" id="rates-refresh">Refresh</button>
+        </div>
+        <p class="rates-status" id="rates-status" hidden></p>
+        <p class="empty" id="rates-empty" hidden>Rates will appear here once a source responds.</p>
+
+        <div id="rates-body" hidden>
+          <section class="panel" id="rates-dollar-panel" aria-labelledby="rates-dollar-heading">
+            <div class="dollar-hero">
+              <div>
+                <p class="eyebrow" id="rates-dollar-heading">The dollar</p>
+                <p class="dollar-kicker">1 US dollar</p>
+                <p class="dollar-value" id="rates-dollar-value"></p>
+                <p class="dollar-change" id="rates-dollar-change"></p>
+              </div>
+              <div id="rates-spark" aria-hidden="false"></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="rates-metals-heading">
+            <div class="panel-head">
+              <div>
+                <h2 id="rates-metals-heading">Gold and silver</h2>
+                <p class="lead">International spot prices, converted with the dollar rate above.</p>
+              </div>
+            </div>
+            <div class="metals-grid">
+              <div class="metal-card" id="rates-gold-card" hidden>
+                <h3>Gold</h3>
+                <p class="metal-price"><span id="rates-gold-24k"></span> <span class="metal-unit">/ 10 g · 24K</span></p>
+                <p class="metal-sub">22K <span id="rates-gold-22k"></span> / 10 g</p>
+                <p class="metal-usd" id="rates-gold-usd"></p>
+                <p class="metal-asof" id="rates-gold-asof"></p>
+              </div>
+              <div class="metal-card" id="rates-silver-card" hidden>
+                <h3>Silver</h3>
+                <p class="metal-price"><span id="rates-silver-kg"></span> <span class="metal-unit">/ kg</span></p>
+                <p class="metal-usd" id="rates-silver-usd"></p>
+                <p class="metal-asof" id="rates-silver-asof"></p>
+              </div>
+            </div>
+            <p class="metals-note" id="rates-metals-note" hidden>International spot price converted to ₹, excluding import duty and GST, so local jeweller prices will be higher.</p>
+          </section>
+
+          <section class="panel" aria-labelledby="rates-table-heading">
+            <div class="panel-head">
+              <div>
+                <h2 id="rates-table-heading">Popular currencies in rupees</h2>
+                <p class="lead">One unit in ₹, and how many units ₹1,000 buys. The change is against the previous business day when history is available.</p>
+              </div>
+            </div>
+            <div class="rates-table-wrap">
+              <table class="rates-table" id="rates-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Currency</th>
+                    <th scope="col" class="num">In rupees</th>
+                    <th scope="col" class="num">₹1,000 buys</th>
+                    <th scope="col" class="num">Change</th>
+                  </tr>
+                </thead>
+                <tbody id="rates-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="rates-conv-heading">
+            <div class="panel-head">
+              <div>
+                <h2 id="rates-conv-heading">Quick converter</h2>
+                <p class="lead">Convert either way with the same rates as the table.</p>
+              </div>
+            </div>
+            <div class="converter-grid">
+              <div class="field">
+                <label for="rates-conv-amount">Amount</label>
+                <input type="text" id="rates-conv-amount" class="num-input" inputmode="decimal" value="1" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="rates-conv-ccy">Currency</label>
+                <select id="rates-conv-ccy"></select>
+              </div>
+              <div class="field">
+                <label for="rates-conv-dir">Direction</label>
+                <select id="rates-conv-dir">
+                  <option value="to-inr">Into rupees</option>
+                  <option value="from-inr">From rupees</option>
+                </select>
+              </div>
+            </div>
+            <p class="rates-conv-out" id="rates-conv-out"></p>
+            <p class="form-error" id="rates-conv-error" hidden></p>
+          </section>
+
+          <p class="rates-credits" id="rates-credits"></p>
+        </div>
+      </div>
     </main>
 
-    <footer>somoney keeps your budget and your splits in this browser only. Nothing is uploaded.</footer>
+    <footer>somoney keeps your budget and your splits in this browser only. The Rates tab fetches public prices in the browser; nothing you enter is uploaded.</footer>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden>
@@ -893,6 +1131,8 @@
   <script src="budget.js"></script>
   <script src="split.js"></script>
   <script src="split-app.js"></script>
+  <script src="rates.js"></script>
+  <script src="rates-app.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
